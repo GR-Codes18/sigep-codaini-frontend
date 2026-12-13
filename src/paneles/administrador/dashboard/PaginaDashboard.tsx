@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
+import { FolderKanban, Inbox, ListChecks, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { aDashboard, type FilaPostulacionDashboard } from '@/app/adaptadores';
 import {
   Vacio,
   Avance,
   EnlaceDeTarjeta,
-  PorRevisar,
   Reuniones,
   Seccion,
   Tarjeta,
@@ -51,7 +51,7 @@ const COLUMNAS_POSTULACION: Columna<FilaPostulacionDashboard>[] = [
   {
     clave: 'puntaje',
     encabezado: 'Puntaje',
-    className: 'whitespace-nowrap',
+    className: 'whitespace-nowrap text-right tabular-nums',
     celda: (f) => f.puntajeTexto,
   },
   {
@@ -99,19 +99,34 @@ export function PaginaDashboard({ entorno = ENTORNO }: { entorno?: Entorno } = {
     return (
       <section className="space-y-3">
         <CabeceraDePagina titulo="Dashboard" />
-        <p role="alert" className="text-sm text-danger-text">
+        <p
+          role="alert"
+          className="rounded-xl border border-state-danger bg-state-danger-bg px-3 py-2 text-sm text-state-danger-text"
+        >
           {consulta.error}
         </p>
       </section>
     );
   }
   if (datos === null) {
+    // Misma rejilla que la pantalla cargada (4 tarjetas y dos columnas): no hay salto de diseño al llegar los datos.
     return (
       <section className="space-y-3">
         <CabeceraDePagina titulo="Dashboard" />
-        <div className="space-y-2" role="status" aria-label="Cargando el dashboard">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
+        <div className="space-y-3" role="status" aria-label="Cargando el dashboard">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-[4.75rem] w-full" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+            <Skeleton className="h-[34rem] w-full" />
+            <Skeleton className="h-[34rem] w-full" />
+          </div>
+          <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+            <Skeleton className="h-60 w-full" />
+            <Skeleton className="h-60 w-full" />
+          </div>
         </div>
       </section>
     );
@@ -130,6 +145,9 @@ export function PaginaDashboard({ entorno = ENTORNO }: { entorno?: Entorno } = {
           titulo="Postulaciones pendientes"
           valor={t.postulaciones.pendientes}
           enlace={ENLACES_DASHBOARD.postulacionesPendientes}
+          icono={Inbox}
+          tono={t.postulaciones.requierenRevision > 0 ? 'ambar' : undefined}
+          accion={t.postulaciones.requierenRevision > 0 ? 'Revisar' : undefined}
           secundario={
             <>
               <EnlaceDeTarjeta a={ENLACES_DASHBOARD.postulacionesRequierenRevision}>
@@ -143,6 +161,7 @@ export function PaginaDashboard({ entorno = ENTORNO }: { entorno?: Entorno } = {
           titulo="Proyectos activos"
           valor={t.proyectos.activos}
           enlace={ENLACES_DASHBOARD.proyectosActivos}
+          icono={FolderKanban}
           secundario={
             <>
               <EnlaceDeTarjeta a={ENLACES_DASHBOARD.proyectosEnPausa}>
@@ -156,6 +175,9 @@ export function PaginaDashboard({ entorno = ENTORNO }: { entorno?: Entorno } = {
           titulo="Practicantes activos"
           valor={t.practicantes.activos}
           enlace={ENLACES_DASHBOARD.practicantesActivos}
+          icono={Users}
+          tono={t.practicantes.sinProyecto > 0 ? 'ambar' : undefined}
+          accion={t.practicantes.sinProyecto > 0 ? 'Revisar' : undefined}
           secundario={
             <>
               <EnlaceDeTarjeta a={ENLACES_DASHBOARD.practicantesSinProyecto}>
@@ -169,29 +191,22 @@ export function PaginaDashboard({ entorno = ENTORNO }: { entorno?: Entorno } = {
           titulo="Esperando supervisión"
           valor={t.tareasEsperando.total}
           enlace={ENLACES_DASHBOARD.tareasEsperando}
-          secundario={`${t.tareasEsperando.demoradas} con ${datos.plazoDemoraDias} días o más de espera`}
+          icono={ListChecks}
+          // Ámbar y «Revisar» solo cuando hay algo pendiente de atender (revisión manual, practicantes sin proyecto o
+          // tareas demoradas); «Proyectos activos» no tiene un conteo que atender y queda siempre neutra.
+          tono={t.tareasEsperando.demoradas > 0 ? 'ambar' : undefined}
+          accion={t.tareasEsperando.demoradas > 0 ? 'Revisar' : undefined}
+          secundario={`${t.tareasEsperando.demoradas} con ${datos.plazoDemoraDias} ${datos.plazoDemoraDias === 1 ? 'día' : 'días'} o más de espera`}
         />
       </div>
 
-      {/* Dos columnas independientes: a la izquierda lo que se revisa (postulaciones, tareas, reuniones) y a la derecha las
-          alertas. En pantallas angostas todo va en una columna. */}
-      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-2">
-        <div className="space-y-3">
-          <Seccion titulo="Postulaciones pendientes" sinRelleno>
-            <TablaCompacta
-              sinCaja
-              columnas={COLUMNAS_POSTULACION}
-              filas={datos.postulaciones}
-              claveFila={(f) => f.id}
-              vacio={{ titulo: 'No hay postulaciones pendientes' }}
-            />
-          </Seccion>
-          <PorRevisar filas={datos.porRevisar} vacio="No hay tareas esperando supervisión" />
-          <Reuniones filas={datos.reuniones} />
-        </div>
-
-        <div className="space-y-3">
-          <Seccion titulo="Alertas">
+      {/* Fila principal en dos columnas del mismo alto: a la izquierda postulaciones y practicantes por área, a la derecha
+          las alertas (la última caja de cada columna se estira, así no queda hueco). En el código las alertas van primero:
+          en pantallas angostas (una columna) y para el teclado y los lectores de pantalla lo urgente se lee antes; en
+          pantallas anchas `xl:order-*` las deja a la derecha. Debajo, el avance y las reuniones, también al mismo alto. */}
+      <div className="grid grid-cols-1 items-stretch gap-3 xl:grid-cols-2">
+        <div className="flex flex-col gap-3 xl:order-2">
+          <Seccion titulo="Alertas" className="flex-1">
             {datos.alertas.length === 0 ? (
               <Vacio
                 titulo="No hay alertas"
@@ -205,30 +220,60 @@ export function PaginaDashboard({ entorno = ENTORNO }: { entorno?: Entorno } = {
               </div>
             )}
           </Seccion>
-          <Avance filas={datos.avances} />
+        </div>
+
+        <div className="flex flex-col gap-3 xl:order-1">
+          <Seccion
+            titulo="Postulaciones pendientes"
+            sinRelleno
+            accion={
+              t.postulaciones.pendientes > datos.postulaciones.length ? (
+                <span className="text-xs text-text-2">
+                  {datos.postulaciones.length} de {t.postulaciones.pendientes} ·{' '}
+                  <EnlaceDeTarjeta a={ENLACES_DASHBOARD.postulacionesPendientes}>
+                    Ver todas
+                  </EnlaceDeTarjeta>
+                </span>
+              ) : undefined
+            }
+          >
+            <TablaCompacta
+              sinCaja
+              columnas={COLUMNAS_POSTULACION}
+              filas={datos.postulaciones}
+              claveFila={(f) => f.id}
+              vacio={{ titulo: 'No hay postulaciones pendientes' }}
+            />
+          </Seccion>
+          <Seccion titulo="Practicantes por área" className="flex-1">
+            {/* Alto máximo ≈ 4 áreas: con más áreas las barras se aprietan y luego el gráfico se desplaza por dentro, así la columna no crece y las alertas no quedan con espacio vacío. */}
+            <GraficoPracticantesPorArea datos={datos.practicantesPorArea} altoMaximo={200} />
+            {/* El gráfico ya muestra el valor en cada barra: la tabla queda solo para lectores de pantalla (alternativa accesible). */}
+            <div className="sr-only">
+              <TablaCompacta
+                sinCaja
+                columnas={[
+                  { clave: 'area', encabezado: 'Área', celda: (f) => f.area },
+                  {
+                    clave: 'practicantes',
+                    encabezado: 'Practicantes',
+                    className: 'whitespace-nowrap tabular-nums',
+                    celda: (f) => f.practicantes,
+                  },
+                ]}
+                filas={datos.practicantesPorArea}
+                claveFila={(f) => f.area}
+                vacio={{ titulo: 'No hay practicantes asignados a un área' }}
+              />
+            </div>
+          </Seccion>
         </div>
       </div>
 
-      <Seccion titulo="Practicantes por área">
-        <GraficoPracticantesPorArea datos={datos.practicantesPorArea} />
-        <div className="-mx-3 -mb-3">
-          <TablaCompacta
-            sinCaja
-            columnas={[
-              { clave: 'area', encabezado: 'Área', celda: (f) => f.area },
-              {
-                clave: 'practicantes',
-                encabezado: 'Practicantes',
-                className: 'whitespace-nowrap tabular-nums',
-                celda: (f) => f.practicantes,
-              },
-            ]}
-            filas={datos.practicantesPorArea}
-            claveFila={(f) => f.area}
-            vacio={{ titulo: 'No hay practicantes asignados a un área' }}
-          />
-        </div>
-      </Seccion>
+      <div className="grid grid-cols-1 items-stretch gap-3 xl:grid-cols-2">
+        <Avance filas={datos.avances} />
+        <Reuniones filas={datos.reuniones} />
+      </div>
 
       <ModalesDeInsight
         accion={accion}

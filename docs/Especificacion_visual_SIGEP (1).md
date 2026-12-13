@@ -16,10 +16,11 @@ Tres capas de tono: **fondo** (la más oscura en tema oscuro), **superficie** (s
 
 | Token | Tema claro | Tema oscuro |
 |---|---|---|
-| `--bg` (fondo de la app) | `#F7F9FC` | `#0F141B` |
-| `--surface` (sidebar, barra superior, tarjetas, tablas) | `#FFFFFF` | `#181E27` |
-| `--surface-2` (hover, cabecera de tabla, inputs) | `#F0F3F8` | `#1F2733` |
-| `--border` | `#E1E6EF` | `#283241` |
+| `--bg` (fondo de la app) | `#F7F9FC` | `#0B1016` |
+| `--surface` (sidebar, barra superior, tarjetas, tablas) | `#FFFFFF` | `#1A222D` |
+| `--surface-2` (hover, cabecera de tabla, rellenos de campos) | `#F0F3F8` | `#232D3B` |
+| `--border` | `#E1E6EF` | `#425064` |
+| `--input` (borde de los campos de formulario) | `#E1E6EF` | `#62728A` |
 | `--text` | `#0A192F` | `#E6E9EF` |
 | `--text-2` (secundario) | `#5B6785` | `#9BA3B2` |
 | `--primary` (botón principal) | `#58C481` | `#58C481` |
@@ -28,11 +29,11 @@ Tres capas de tono: **fondo** (la más oscura en tema oscuro), **superficie** (s
 | `--link` (texto/enlaces verdes) | `#137A4A` | `#7FD9A3` |
 | `--active-bg` (ítem activo del menú) | `#58C481` al 14 % | `#58C481` al 14 % |
 | `--active-text` | `#137A4A` | `#7FD9A3` |
-| `--focus` | `#58C481` | `#58C481` |
+| `--focus` | `#137A4A` | `#58C481` |
 | `--danger` | `#D64545` | `#D64545` |
 
 Notas:
-- Los valores del fondo y la superficie oscuros salen de una interfaz de referencia; `--surface-2` y `--border` oscuros son derivados y se pueden ajustar al implementar.
+- En el tema oscuro, `--bg`, `--surface`, `--surface-2` y `--border` se ajustaron para separar mejor las capas y los bordes (Fase 8, módulo 8.1): el borde contra el fondo da 2,33:1 y contra la superficie 1,96:1. `--input` es el borde de los campos de formulario: llega a 3:1 contra la superficie (3,28:1, WCAG 1.4.11) y en el tema claro vale lo mismo que `--border`.
 - `#58C481` **no** se usa como color de texto sobre fondo claro; para eso existe `--link`.
 - El gris pizarra `#8892B0` se usa solo en iconos y detalles, no en texto pequeño.
 - Verificar contraste (mínimo 4,5:1 en texto) antes de dar por final.
@@ -82,7 +83,7 @@ No existe un "estado de error" en las tareas. El rojo se reserva para:
 
 - **Títulos y marca:** Montserrat SemiBold / Bold.
 - **Cuerpo, tablas, formularios, botones:** Inter 400 / 500 / 600, con números tabulares en tablas. Las fechas van en Inter, no en monoespaciada.
-- Escala: H1 24 px · H2 18 px · H3 16 px · cuerpo 14 px · tablas 13–14 px · texto auxiliar 12 px.
+- Escala: título de página (H1) 20 px SemiBold · título de sección dentro de una tarjeta o panel (H2) 16 px SemiBold · H3 16 px · cuerpo 14 px · tablas 13 px · texto auxiliar y subtítulo de página 12 px. Los títulos usan Montserrat y el resto Inter. Esta escala compacta se fijó en la Fase 8 (módulo 8.3) para que cada pantalla muestre más información sin desplazarse.
 - No usar Montserrat Light ni tamaños menores a 12 px.
 
 ## 5. Forma y espaciado
@@ -91,7 +92,9 @@ No existe un "estado de error" en las tareas. El rojo se reserva para:
 - Radio: 6 px en botones, inputs y ítem activo del menú; 10 px en tarjetas y modales.
 - Bordes de 1 px (`--border`) en lugar de sombras. Como máximo una sombra muy suave en menús desplegables y modales.
 - Iconos: Lucide, trazo de 1,5 px, tamaño 16–20 px.
-- Tablas compactas: filas de ~44 px, cabecera en `--surface-2`.
+- Tablas compactas: filas de unos 36 px con una línea de texto y 48 px con dos; cabecera de 36 px en `--surface-2`; celdas con 12 px de relleno lateral y 8 px vertical; texto de 13 px con números tabulares.
+- Densidad (Fase 8, módulo 8.3): 12 px entre los bloques de una pantalla; tarjetas y paneles con 12 px de relleno (16 px en las tarjetas de métricas y en los diálogos de formulario); campos y botones de 36 px de alto en móvil y 32 px en escritorio.
+- Los datos de tipo clave/valor de los detalles se muestran en 3 columnas en escritorio, 2 en tablet y 1 en móvil.
 - Foco visible en todos los elementos interactivos.
 
 ## 6. Estructura de la interfaz (validada)
@@ -104,7 +107,7 @@ No existe un "estado de error" en las tareas. El rojo se reserva para:
   - (Borrador: los módulos definitivos de cada panel se fijan en la siguiente etapa.)
 - **Ítem activo:** fondo `--active-bg`, texto `--active-text`, esquinas de 6 px, sin barra lateral.
 - **Barra superior** en `--surface`: ruta de navegación a la izquierda; a la derecha botón de tema, campana de notificaciones (con punto verde si hay nuevas) y menú de usuario.
-- **Tarjetas de métricas:** número grande, título, una sola línea de apoyo corta (que no se corte ni se parta). Icono pequeño en cuadrado de 32 px con esquinas de 8 px en **gris neutro**; solo la tarjeta que requiere atención lleva color (ámbar o rojo).
+- **Tarjetas de métricas:** icono, número grande, título y una sola línea de apoyo corta. El icono va en un cuadrado de 40 px con esquinas de 10 px (Lucide, trazo de 1,5 px, 20 px), la cifra en Montserrat Bold de unos 36 px, y la tarjeta lleva relleno de 16 px. Toda la tarjeta es el enlace a su módulo. El icono va en **gris neutro**; cuando hay algo que atender, el icono toma el fondo ámbar (o rojo) y arriba a la derecha aparece la palabra «Revisar» en el mismo color; la caja de la tarjeta no cambia de color. Pueden llevar color varias tarjetas a la vez, cada una según su propia condición.
 - Pie del sidebar: usuario o estado de conexión (opcional).
 
 ## 7. Logo
@@ -117,15 +120,15 @@ No existe un "estado de error" en las tareas. El rojo se reserva para:
 
 ```css
 :root, [data-theme="light"] {
-  --bg:#F7F9FC; --surface:#FFFFFF; --surface-2:#F0F3F8; --border:#E1E6EF;
+  --bg:#F7F9FC; --surface:#FFFFFF; --surface-2:#F0F3F8; --border:#E1E6EF; --input:#E1E6EF;
   --text:#0A192F; --text-2:#5B6785;
   --primary:#58C481; --primary-hover:#4AB574; --on-primary:#0A192F;
-  --link:#137A4A; --active-text:#137A4A; --focus:#58C481; --danger:#D64545;
+  --link:#137A4A; --active-text:#137A4A; --focus:#137A4A; --danger:#D64545;
   --danger-text:#A12626;
   --active-bg:rgba(88,196,129,.14);
 }
 [data-theme="dark"] {
-  --bg:#0F141B; --surface:#181E27; --surface-2:#1F2733; --border:#283241;
+  --bg:#0B1016; --surface:#1A222D; --surface-2:#232D3B; --border:#425064; --input:#62728A;
   --text:#E6E9EF; --text-2:#9BA3B2;
   --primary:#58C481; --primary-hover:#6BD093; --on-primary:#0F141B;
   --link:#7FD9A3; --active-text:#7FD9A3; --focus:#58C481; --danger:#D64545;

@@ -28,7 +28,8 @@
   --link: #137a4a;
   --active-bg: rgba(88, 196, 129, 0.14);
   --active-text: #137a4a;
-  --focus: #58c481;
+  /* Foco en tema claro: el esmeralda #58c481 sobre blanco da ~2,2:1 (WCAG 1.4.11 pide 3:1); este verde da ~5,3:1. */
+  --focus: #137a4a;
   --danger: #d64545;
   /* Texto rojo legible: --danger no llega a 4,5:1 como texto (Fase 0, paso 9). */
   --danger-text: #a12626;

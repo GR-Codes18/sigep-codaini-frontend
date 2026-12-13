@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import type { FilaAvance, FilaPorRevisar, FilaReunion } from '@/app/adaptadores';
 import { FilaDeLista, ListaDeFilas } from '@/compartido/ListaDeFilas';
@@ -14,9 +15,12 @@ export function Seccion({
   titulo,
   accion,
   sinRelleno,
+  className,
   children,
 }: {
   titulo: string;
+  /** Clases de la caja: por ejemplo `flex-1` para que se estire en una columna. */
+  className?: string;
   /** Un enlace o botón a la derecha del título (por ejemplo, «Ver todas en Reportes»). */
   accion?: React.ReactNode;
   /** Para una tabla que llega a los bordes de la caja. */
@@ -24,7 +28,13 @@ export function Seccion({
   children: React.ReactNode;
 }) {
   return (
-    <PanelDeDatos titulo={titulo} nombre={titulo} acciones={accion} sinRelleno={sinRelleno}>
+    <PanelDeDatos
+      titulo={titulo}
+      nombre={titulo}
+      acciones={accion}
+      sinRelleno={sinRelleno}
+      className={className}
+    >
       {children}
     </PanelDeDatos>
   );
@@ -32,7 +42,8 @@ export function Seccion({
 
 export function EnlaceDeTarjeta({ a, children }: { a: string; children: React.ReactNode }) {
   return (
-    <Link to={a} className="font-medium text-link underline underline-offset-2">
+    // `relative z-10`: queda por encima del enlace extendido de la tarjeta y se puede pulsar por separado.
+    <Link to={a} className="relative z-10 font-medium text-link underline underline-offset-2">
       {children}
     </Link>
   );
@@ -59,22 +70,29 @@ export function Vacio({
 /** El tono de una tarjeta: ámbar o rojo solo cuando hay algo que atender; sin tono es la tarjeta de siempre. */
 export type TonoDeTarjeta = 'ambar' | 'rojo';
 
-const CLASES_DE_TONO: Record<TonoDeTarjeta, { caja: string; cifra: string; texto: string }> = {
+const CLASES_DE_TONO: Record<
+  TonoDeTarjeta,
+  { caja: string; icono: string; cifra: string; texto: string }
+> = {
   ambar: {
     caja: 'border-state-warning bg-state-warning-bg',
+    icono: 'bg-state-warning-bg',
     cifra: 'text-state-warning-text',
     texto: 'text-state-warning-text',
   },
   rojo: {
     caja: 'border-state-danger bg-state-danger-bg',
+    icono: 'bg-state-danger-bg',
     cifra: 'text-state-danger-text',
     texto: 'text-state-danger-text',
   },
 };
 
 /**
- * Una tarjeta de métrica: la cifra principal enlaza a su módulo con el filtro ya aplicado. Pone la etiqueta, la cifra y la
- * cifra secundaria en tres líneas cortas, con `p-3` y sin crecer con el contenido.
+ * Una tarjeta de métrica: la cifra principal enlaza a su módulo con el filtro ya aplicado y el enlace cubre toda la
+ * tarjeta. Sin `icono` es la versión compacta (etiqueta, cifra y cifra secundaria en tres líneas cortas). Con `icono` es
+ * la versión de los dashboards: el icono en un cuadrado arriba a la izquierda, la cifra grande, el título y una línea de
+ * apoyo; con `tono`, el icono y la palabra de `accion` (arriba a la derecha) toman el color y la caja sigue neutra.
  */
 export function Tarjeta({
   titulo,
@@ -82,20 +100,70 @@ export function Tarjeta({
   enlace,
   secundario,
   tono,
+  icono: Icono,
+  accion,
 }: {
   titulo: string;
   valor: number;
   enlace: string;
   secundario: React.ReactNode;
   tono?: TonoDeTarjeta;
+  /** Un icono de Lucide: activa la versión con icono y cifra grande. */
+  icono?: LucideIcon;
+  /** La palabra de acción de la esquina (por ejemplo, «Revisar»); decorativa: todo el área de la tarjeta ya es el enlace. */
+  accion?: string;
   /** Se conserva por compatibilidad: todas las tarjetas son compactas. */
   compacta?: boolean;
 }) {
   const clases = tono === undefined ? null : CLASES_DE_TONO[tono];
+  const enlaceDeCifra = (
+    <Link
+      to={enlace}
+      aria-label={`${titulo}: ${valor}`}
+      // Enlace extendido: el área de clic es toda la tarjeta; el foco se dibuja alrededor de ella.
+      className="underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-xl hover:underline focus-visible:after:ring-2 focus-visible:after:ring-focus"
+    >
+      {valor}
+    </Link>
+  );
+
+  if (Icono !== undefined) {
+    return (
+      <article
+        aria-label={titulo}
+        className="relative rounded-xl border border-border bg-surface p-4"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <span
+            className={cn(
+              'flex size-10 items-center justify-center rounded-xl',
+              clases === null ? 'bg-surface-2 text-text-2' : cn(clases.icono, clases.texto),
+            )}
+          >
+            <Icono className="size-5" strokeWidth={1.5} aria-hidden="true" />
+          </span>
+          {accion !== undefined && (
+            <span aria-hidden="true" className={cn('text-sm font-medium', clases?.texto)}>
+              {accion}
+            </span>
+          )}
+        </div>
+        <p className="mt-3 font-heading text-4xl leading-none font-bold text-text tabular-nums">
+          {enlaceDeCifra}
+        </p>
+        <h2 className="mt-2 text-sm font-semibold text-text">{titulo}</h2>
+        <p className="mt-0.5 text-sm text-text-2">{secundario}</p>
+      </article>
+    );
+  }
+
   return (
     <article
       aria-label={titulo}
-      className={cn('rounded-xl border bg-surface px-3 py-2', clases?.caja ?? 'border-border')}
+      className={cn(
+        'relative rounded-xl border bg-surface px-3 py-2',
+        clases?.caja ?? 'border-border',
+      )}
     >
       <h2 className={cn('truncate text-xs font-medium', clases?.texto ?? 'text-text-2')}>
         {titulo}
@@ -106,15 +174,9 @@ export function Tarjeta({
           clases?.cifra ?? 'text-text',
         )}
       >
-        <Link
-          to={enlace}
-          aria-label={`${titulo}: ${valor}`}
-          className="underline-offset-4 hover:underline"
-        >
-          {valor}
-        </Link>
+        {enlaceDeCifra}
       </p>
-      <p className={cn('truncate text-xs', clases?.texto ?? 'text-text-2')}>{secundario}</p>
+      <p className={cn('text-xs', clases?.texto ?? 'text-text-2')}>{secundario}</p>
     </article>
   );
 }
@@ -234,9 +296,10 @@ export function Avance({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={a.porcentaje}
-                className="h-1.5 overflow-hidden rounded-full bg-surface-2"
+                className="h-1.5 overflow-hidden rounded-md bg-surface-2"
               >
-                <div className="h-full bg-primary" style={{ width: `${a.porcentaje}%` }} />
+                {/* `bg-link`: el verde de datos con contraste en los dos temas; `bg-primary` es solo para acciones. */}
+                <div className="h-full bg-link" style={{ width: `${a.porcentaje}%` }} />
               </div>
             </li>
           ))}
