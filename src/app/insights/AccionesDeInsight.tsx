@@ -41,7 +41,7 @@ export function TarjetaDeInsight({
       aria-label={insight.titulo}
       className={cn(
         compacta
-          ? 'space-y-1 py-3 first:pt-0 last:pb-0'
+          ? 'space-y-0.5 py-2 first:pt-0 last:pb-0'
           : 'space-y-1.5 rounded-xl border border-border bg-surface p-3',
       )}
     >
@@ -49,19 +49,29 @@ export function TarjetaDeInsight({
         <Insignia tipo="severidad" estado={insight.severidad} />
         <span className="text-xs text-text-2">{ETIQUETA_REGLA[insight.tipoRegla]}</span>
         {insight.revisado && <span className="text-xs font-medium text-text-2">Revisado</span>}
+        {compacta && (
+          // En las alertas del Dashboard la fecha va en la primera línea: una línea menos por alerta.
+          <span className="ml-auto text-xs text-text-2">
+            Detectado el {insight.fechaDeteccionTexto}
+          </span>
+        )}
       </div>
       <h3 className="text-sm font-semibold text-text">{insight.titulo}</h3>
       <p className={compacta ? 'text-xs text-text' : 'text-sm text-text'}>{insight.motivo}</p>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-0.5">
         <p className="text-xs text-text-2">
-          Detectado el {insight.fechaDeteccionTexto}
+          {!compacta && <>Detectado el {insight.fechaDeteccionTexto}</>}
           {insight.proyectos.length > 0 && (
-            <> · {insight.proyectos.map((p) => p.nombre).join(', ')}</>
+            <>
+              {!compacta && ' · '}
+              {insight.proyectos.map((p) => p.nombre).join(', ')}
+            </>
           )}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {insight.rutaElemento !== null && (
-            <Button asChild variant="outline" size="sm">
+            // En las alertas del Dashboard, «Ver detalle» es un enlace: de las tres acciones, solo las que cambian algo son botones.
+            <Button asChild variant={compacta ? 'link' : 'outline'} size={compacta ? 'xs' : 'sm'}>
               <Link to={insight.rutaElemento} aria-label={`Ver detalle: ${insight.titulo}`}>
                 Ver detalle
               </Link>
@@ -71,7 +81,7 @@ export function TarjetaDeInsight({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size={compacta ? 'xs' : 'sm'}
               aria-label={`Marcar como revisado: ${insight.titulo}`}
               onClick={() => onAccion({ tipo: 'REVISAR', insight })}
             >
@@ -82,7 +92,7 @@ export function TarjetaDeInsight({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size={compacta ? 'xs' : 'sm'}
               aria-label={`Notificar: ${insight.titulo}`}
               onClick={() => onAccion({ tipo: 'NOTIFICAR', insight })}
             >
