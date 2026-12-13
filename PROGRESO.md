@@ -1286,9 +1286,11 @@ el aviso conocido en `button.tsx`; `git diff -- docs` vacío.
 - [x] Actualizar a mano el plan §11 (fin de la división A/B, flujo por paso y revisión conjunta de los PR)
       y, en la propuesta, §7.4, §7.5 y §11 (Tarea) con las decisiones del paso 5 (hecho por los autores,
       2026-11-14, en la rama `docs/cierre-paso5-maquina-pr`).
-- [ ] Fase 8 (revisión de diseño del Dashboard del Administrador, `80d8f07`, `b85634e` y `d5e172f`): **actualizar a mano `docs/` y `DESIGN.md`** (el agente no los toca): propuesta §5.9 (el dashboard ya no
-      tiene el bloque «Por revisar»); `DESIGN.md` (iconos de métricas de 40 px y hasta tres tarjetas con color, frente a 32 px y «solo la que pide atención»; foco verde oscuro `#137a4a` en tema claro; escala de
-      h1 y h2 de 20 y 16 px en el código frente a 24 y 18 px del documento).
+- [x] Fase 8 (revisión de diseño del Dashboard del Administrador, `80d8f07`, `b85634e` y `d5e172f`): actualizar a mano `docs/` (hecho por los autores, 2026-12-13, `726a813`): propuesta §5.9 (el dashboard
+      ya no tiene el bloque «Por revisar») y §13.1 (tokens oscuros del 8.1 y `--input`); especificación visual (tokens oscuros y `--input`, foco en tema claro, escala tipográfica y tablas del 8.3, densidad,
+      y tarjetas de métricas con icono). Con eso quedan cerradas también las divergencias de los tokens oscuros, los espaciados y el tamaño de las tablas anotadas en `DECISIONES.md` (2026-11-23, puntos 1 y 2).
+- [ ] Fase 8 (mismo módulo): **actualizar `DESIGN.md`** (no está en `docs/`; lo genera Impeccable, por ejemplo con `/impeccable document`): iconos de métricas de 40 px y hasta tres tarjetas con color, foco
+      verde oscuro `#137a4a` en tema claro, escala de título de página y de sección de 20 y 16 px, y los tokens oscuros del 8.1. Hasta entonces `DESIGN.md` contradice la especificación visual.
 - [ ] Fase 8 (mismo módulo): **confirmar o ajustar el umbral del ámbar** de las tarjetas del Dashboard del Administrador. Lo definió el agente: ámbar y «Revisar» cuando hay alguna postulación en revisión manual,
       algún practicante sin proyecto o alguna tarea demorada; «Proyectos activos» queda siempre neutra.
 - [ ] Fase 8 (mismo módulo): **no se hizo** por ser cambios de lógica o de otros dashboards: marcar cuáles tareas están demoradas (haría falta un dato nuevo en el adaptador); «Actualizar» y hora de la

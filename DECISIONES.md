@@ -4722,11 +4722,17 @@ propias, en claro y oscuro, y fueron ajustando el diseño con ellas.
 - **Carga y error.** El esqueleto repite la rejilla de la pantalla (cuatro tarjetas y dos filas de cajas) para que no haya salto de diseño; el mensaje de error va dentro de una caja con los tokens de peligro.
 - **Pruebas.** Una sola cambió: en `PaginaDashboard.test.tsx` la prueba de «por revisar, reuniones y avance» ya no espera el bloque, y comprueba que no existe una región «Por revisar». Las demás pasaron sin cambios.
 
-### Divergencias con `docs/` y `DESIGN.md` (para que los autores las actualicen a mano)
+### Divergencias con `docs/` y `DESIGN.md`
 
-1. **Propuesta §5.9:** el dashboard ya no tiene el bloque «Por revisar».
-2. **`DESIGN.md`:** los iconos de métricas van en un cuadrado de 40 px (el documento dice 32 px) y hasta tres tarjetas llevan color (dice «solo la que pide atención»); el foco en claro es `#137a4a` y no el
-   esmeralda; el título de página y los de sección son de 20 y 16 px en el código, frente a 24 y 18 px del documento (ya divergían desde el 8.3).
+**Resueltas en `726a813` (2026-12-13), hechas a mano por los autores en `docs/`:**
+
+1. **Propuesta §5.9:** el dashboard ya no tiene el bloque «Por revisar» (el último punto de la lista pasó a «Avance y próximas reuniones»).
+2. **Propuesta §13.1:** tokens oscuros del 8.1 (`#0B1016`, `#1A222D`, `#232D3B` y `#425064`) y fila nueva del borde de los campos de formulario (`--input`).
+3. **Especificación visual:** tokens oscuros y `--input` (tabla de §2 y bloque CSS de §8), foco `#137A4A` en tema claro, escala tipográfica de 20 y 16 px, tablas de 36 y 48 px, líneas de densidad y de datos clave/valor
+   del 8.3, y tarjetas de métricas con icono de 40 px. Con eso también se cierran los puntos 1 y 2 de las divergencias del 8.1 y el 8.3 (entrada del 2026-11-23); el punto 3 (`shadcn` modificado) y el 4 no viven en `docs/`.
+
+**Pendiente:** `DESIGN.md` (no está en `docs/`; lo genera Impeccable) sigue con los valores anteriores: iconos de métricas de 32 px, «solo la tarjeta que pide atención lleva color», foco esmeralda en tema claro,
+título de página y de sección de 24 y 18 px, y los tokens oscuros previos al 8.1. Se puede regenerar con `/impeccable document`.
 
 ### Se decidió no hacerlo (cambios de lógica o de otras pantallas)
 
