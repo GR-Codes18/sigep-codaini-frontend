@@ -199,12 +199,12 @@ describe('Dashboard del Administrador', () => {
     );
   });
 
-  it('por revisar, próximas reuniones y avance salen de la consulta', async () => {
+  it('próximas reuniones y avance salen de la consulta; ya no hay un bloque «Por revisar»', async () => {
     await mostrar();
     const v = await consulta();
 
-    const porRevisar = seccion('Por revisar');
-    expect(within(porRevisar).queryAllByRole('listitem')).toHaveLength(v.por_revisar.length);
+    // Lo que esperaba supervisión se ve en la tarjeta «Esperando supervisión» y en las alertas.
+    expect(screen.queryByRole('region', { name: 'Por revisar' })).toBeNull();
     const reuniones = seccion('Próximas reuniones');
     expect(within(reuniones).getAllByRole('listitem')).toHaveLength(v.proximas_reuniones.length);
     const avance = seccion('Avance de los proyectos');
