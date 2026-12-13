@@ -490,7 +490,7 @@ Es la primera pantalla del Administrador. No calcula nada propio: resume lo que 
 
 - **Practicantes por área:** barras con la cantidad de practicantes activos de cada área técnica.
 
-- **Por revisar, próximas reuniones y avance:** las cinco tareas que más tiempo llevan esperando supervisión, la reunión semanal de cada proyecto sin finalizar y su avance (tareas terminadas sobre el total).
+- **Avance y próximas reuniones:** el avance de cada proyecto sin finalizar (tareas terminadas sobre el total) y la reunión semanal de cada proyecto sin finalizar. Las tareas que esperan supervisión no tienen un bloque propio: se cuentan en la tarjeta «Esperando supervisión», que enlaza a Tareas con el filtro ya aplicado, y las que llevan el plazo de «Supervisión demorada» aparecen como alertas.
 
 Si no hay alertas o postulaciones pendientes, se muestra un mensaje que lo indica. No incluye un feed de actividad reciente, porque duplicaría el Historial.
 
@@ -1112,10 +1112,11 @@ El sistema ofrece tema claro y tema oscuro, que el usuario elige con el botón d
 
 | **Uso**                                       | **Tema claro** | **Tema oscuro** |
 |-----------------------------------------------|----------------|-----------------|
-| Fondo de la aplicación                        | **\#F7F9FC**   | **\#0F141B**    |
-| Superficies (barras, tarjetas, tablas)        | **\#FFFFFF**   | **\#181E27**    |
-| Cabecera de tablas y cursor sobre un elemento | **\#F0F3F8**   | **\#1F2733**    |
-| Bordes                                        | **\#E1E6EF**   | **\#283241**    |
+| Fondo de la aplicación                        | **\#F7F9FC**   | **\#0B1016**    |
+| Superficies (barras, tarjetas, tablas)        | **\#FFFFFF**   | **\#1A222D**    |
+| Cabecera de tablas y cursor sobre un elemento | **\#F0F3F8**   | **\#232D3B**    |
+| Bordes                                        | **\#E1E6EF**   | **\#425064**    |
+| Borde de los campos de formulario             | **\#E1E6EF**   | **\#62728A**    |
 | Texto principal                               | **\#0A192F**   | **\#E6E9EF**    |
 | Texto secundario                              | **\#5B6785**   | **\#9BA3B2**    |
 | Botón principal y acento                      | **\#58C481**   | **\#58C481**    |
