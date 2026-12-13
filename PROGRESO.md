@@ -268,12 +268,15 @@
 - **Cierre de la Fase 7 (módulos 7.1 a 7.3): terminada** en la rama (2026-11-21); falta su cierre en `main` con la etiqueta `fase-7-completa`.
 - **Fase 8, módulos 8.1 (contraste en modo oscuro) y 8.3 (densidad y orden): terminados** en `feat/fase8-contraste` (2026-11-23, `3a9e1eb`, sobre `199e238`). Tokens oscuros nuevos y `--input`; cabecera,
   filtros, paneles, tablas, formularios y diálogos con los mismos componentes compartidos en las 36 pantallas de los tres paneles. Detalle en «Fase 8 — pulido: contraste y densidad».
+- **Fase 8, rediseño del Dashboard del Administrador (revisión de diseño): terminado** en `style/dashboard-admin-critica` (2026-12-12, `80d8f07`, `b85634e` y `d5e172f`, sobre `b173375`). Solo diseño,
+  sin tocar `domain/`, `services/` ni adaptadores. Tarjetas con icono y cifra grande, nueva distribución en dos filas de cajas del mismo alto, alertas compactas, gráfico por área con valor en cada barra y alto acotado,
+  foco más oscuro en tema claro; se quitó el bloque «Por revisar». Detalle en «Fase 8 — pulido: contraste y densidad» y en `DECISIONES.md` (2026-12-12).
 - **Verificación (en `75c8139`):** 4.152 pruebas en 196 archivos; `tsc -b`, Prettier y `npm run build` correctos; ESLint sin errores, con el aviso conocido en `button.tsx`;
   `git diff -- docs` vacío. Detalle en «Estado de pruebas».
 - **Pendiente de los autores (cierres de fase):** el cierre en `main` de las **Fases 3, 4 y 5**: PR de `development` a `main`, etiquetas `fase-3-completa`,
   `fase-4-completa` y `fase-5-completa`, y registrar sus filas en «Cierres de fase» (hoy solo constan las Fases 0, 1 y 2). **Las Fases 6 y 7 también se cerrarán en `main`**
   con sus etiquetas `fase-6-completa` y `fase-7-completa`.
-- **Actualizado:** 2026-11-23, tras los módulos 8.1 y 8.3 de la Fase 8.
+- **Actualizado:** 2026-12-12, tras el rediseño del Dashboard del Administrador (Fase 8).
 - **Siguiente paso:** resto de la Fase 8 (pulido, pruebas de punta a punta y entrega). Hecho en la rama: contraste en modo oscuro (8.1) y densidad y orden de todas las pantallas (8.3). Lista de pendientes en
   «Pendientes»: comprobación manual en un navegador real (las capturas de Chrome no sustituyen un monitor real); barra lateral colapsable en móvil (módulo opcional); formatos de fecha de `TableroKanban` y
   `ListaDeTareasDePracticante`; el `21rem` del tablero con las notas de pausa y finalizado; `TarjetaProyecto` compacta en Mis proyectos del Supervisor; menú que resalta «Mis proyectos» desde Mi historial;
@@ -805,6 +808,9 @@ desarrollo (`PaginaDesarrollo.test.tsx`). No se hicieron pruebas de mutación. A
 |---|---|---|---|
 | 2026-11-23 | 8.1 Contraste en modo oscuro | `--bg #0B1016`, `--surface #1A222D`, `--surface-2 #232D3B`, `--border #425064` y token nuevo `--input` (`#62728A` oscuro, `#E1E6EF` claro) para el borde de los campos (3,28:1 contra la superficie); los rellenos de campos y botones de contorno pasan de `bg-input/N` a `bg-border/N` | `3a9e1eb` |
 | 2026-11-23 | 8.3 Densidad y orden | Estándar de cabecera, filtros, paneles, tablas, formularios y diálogos en todas las pantallas de los tres paneles; Historial de actividad paginado; pesos de cada bloque en el detalle de postulación; jerarquía de botones del detalle de tarea | `3a9e1eb` |
+| 2026-12-12 | Revisión de diseño: foco | `--focus` en tema claro de `#58c481` (≈2,2:1 sobre blanco) a `#137a4a` (≈5,3:1; WCAG 1.4.11). Token global: afecta a todas las pantallas en claro | `80d8f07` |
+| 2026-12-12 | Revisión de diseño: alertas y gráfico | `TarjetaDeInsight` compacta (fecha en la primera línea, «Ver detalle» como enlace, botones `xs`); `GraficoPracticantesPorArea` con valor en cada barra, sin escala, radios de 6 px y prop opcional `altoMaximo` | `b85634e` |
+| 2026-12-12 | Revisión de diseño: Dashboard del Administrador | Tarjetas con icono, cifra grande y «Revisar» ámbar; tarjeta clicable entera; «5 de N · Ver todas»; alertas primero en el DOM; skeleton y error con forma; se quita «Por revisar» | `d5e172f` |
 
 **Componentes compartidos nuevos** (en `src/compartido/`, cada uno con su prueba): `CabeceraDePagina`, `CabeceraDeDetalle`, `BarraDeFiltros`, `CampoDeFormulario`, `PanelDeDatos`, `ListaDeDefiniciones`,
 `ListaDeFilas` (con `FilaDeLista`), `PieDeTabla` y `PaginadorDeTabla`; más `estiloCampo.ts` (`CLASE_CAMPO`, el único estilo de campo). **Ampliados:** `TablaCompacta` (`sinCaja`), `PestanasConContador` (control a
@@ -1280,6 +1286,17 @@ el aviso conocido en `button.tsx`; `git diff -- docs` vacío.
 - [x] Actualizar a mano el plan §11 (fin de la división A/B, flujo por paso y revisión conjunta de los PR)
       y, en la propuesta, §7.4, §7.5 y §11 (Tarea) con las decisiones del paso 5 (hecho por los autores,
       2026-11-14, en la rama `docs/cierre-paso5-maquina-pr`).
+- [ ] Fase 8 (revisión de diseño del Dashboard del Administrador, `80d8f07`, `b85634e` y `d5e172f`): **actualizar a mano `docs/` y `DESIGN.md`** (el agente no los toca): propuesta §5.9 (el dashboard ya no
+      tiene el bloque «Por revisar»); `DESIGN.md` (iconos de métricas de 40 px y hasta tres tarjetas con color, frente a 32 px y «solo la que pide atención»; foco verde oscuro `#137a4a` en tema claro; escala de
+      h1 y h2 de 20 y 16 px en el código frente a 24 y 18 px del documento).
+- [ ] Fase 8 (mismo módulo): **confirmar o ajustar el umbral del ámbar** de las tarjetas del Dashboard del Administrador. Lo definió el agente: ámbar y «Revisar» cuando hay alguna postulación en revisión manual,
+      algún practicante sin proyecto o alguna tarea demorada; «Proyectos activos» queda siempre neutra.
+- [ ] Fase 8 (mismo módulo): **no se hizo** por ser cambios de lógica o de otros dashboards: marcar cuáles tareas están demoradas (haría falta un dato nuevo en el adaptador); «Actualizar» y hora de la
+      consulta; botón «Reintentar» en el error de carga; unificar el patrón de «Ver detalle» y quitar la columna de la tabla de postulaciones; unificar los dos estilos de estado vacío y retirar las props `compacta`
+      sin uso de `Tarjeta`, `Vacio`, `Reuniones` y `Avance` (se comparten con los dashboards del Supervisor y del Practicante). El subtítulo del dashboard aún dice «tareas por revisar».
+- [ ] Prueba que falla sin relación con estos cambios: `PaginaInicioPracticante.test.tsx` («la fecha límite vencida va en rojo…», línea 197, `esperado.en_curso.every((t) => !t.vencida)`). Falla igual sin los
+      cambios del dashboard; la causa no se diagnosticó.
+- [ ] Revisión visual del dashboard pasada por los autores con capturas propias (el agente no pudo abrir el navegador autenticado): claro y oscuro a ancho de escritorio. Sin capturar: 1024 y 390 px.
 
 ## Decisiones pendientes de los autores
 

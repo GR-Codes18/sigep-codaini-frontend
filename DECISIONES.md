@@ -4687,3 +4687,54 @@ esos bloques se quedan. Con esto ya no hay divergencia entre el código y `docs/
 - **Proyecto anterior del Practicante:** solo comprobado con pruebas; el Practicante demo no tiene proyectos anteriores y solo se capturó su estado de error.
 - `TarjetaProyecto` de Mis proyectos del Supervisor sin la variante `compacta`; formatos de fecha de `TableroKanban` y `ListaDeTareasDePracticante` sin unificar (A3); el `21rem` del tablero sin medir con las notas
   de pausa y finalizado (con 1280 × 900 px no hizo falta ajustarlo, A4).
+
+---
+
+## 2026-12-12 — [A+B] Fase 8, revisión de diseño del Dashboard del Administrador
+
+**Commits `80d8f07`, `b85634e` y `d5e172f`** en `style/dashboard-admin-critica`, sobre `b173375`. Salen de una crítica de diseño (Impeccable) a esa pantalla, con 17 hallazgos (0 P0, 3 P1, 9 P2, 5 P3) y un puntaje de
+21/40. **Solo diseño:** no se tocó `domain/`, `services/` ni los adaptadores, y `git diff -- docs` quedó vacío. El agente no pudo abrir el navegador autenticado; el resultado lo revisaron los autores con capturas
+propias, en claro y oscuro, y fueron ajustando el diseño con ellas.
+
+### Qué se decidió
+
+- **Foco del tema claro (`80d8f07`).** `--focus` pasa de `#58c481` a `#137a4a`. Sobre blanco el esmeralda daba unos 2,2:1 y WCAG 1.4.11 pide 3:1; el verde oscuro da unos 5,3:1. El tema oscuro no cambia. Es un token
+  global y afecta a todas las pantallas en claro. Alternativa descartada: un aro de dos colores, más complejo. Para el relleno de los botones primarios se sigue usando el esmeralda.
+- **Tarjetas de métrica con icono.** Icono de Lucide (trazo 1,5) en un cuadrado de 40 px, cifra de 36 px en Montserrat, título y una línea de apoyo, con `p-4`. Con `tono` ámbar solo el icono y la palabra «Revisar»
+  toman color; la caja sigue neutra. **Todo el área de la tarjeta es el enlace** (enlace extendido con `after:absolute after:inset-0`); los enlaces de la cifra secundaria van por encima con `z-10`. «Revisar» es
+  decorativo y va con `aria-hidden`, para no duplicar el enlace. La variante compacta sin `icono` se conserva para los otros dashboards.
+- **Cuándo se pinta el ámbar (definido por el agente, a confirmar).** Postulaciones: hay alguna en revisión manual; Practicantes: hay alguno sin proyecto; Esperando supervisión: hay alguna tarea demorada.
+  «Proyectos activos» queda siempre neutra, porque «en pausa» no pide una acción. Los textos de las tarjetas no cambiaron (las pruebas los fijan): «requieren revisión manual», «sin proyecto» y «N con X días o más
+  de espera», ahora con «1 día» en singular.
+- **Se quita el bloque «Por revisar» del dashboard** (decisión de los autores): al Administrador le interesa poco y esas tareas ya salen en las alertas de «Supervisión demorada» y en la tarjeta «Esperando
+  supervisión». El componente `PorRevisar` se conserva porque lo usa el dashboard del Supervisor. **Esto se aparta de la propuesta §5.9**, que lo incluía; los autores deben actualizarla.
+- **Distribución.** Fila principal en dos columnas del mismo alto: a la izquierda Postulaciones pendientes y Practicantes por área, a la derecha Alertas; debajo, Avance de los proyectos y Próximas reuniones, también
+  del mismo alto. La última caja de cada columna se estira (`flex-1`) para que no quede hueco. En el código las alertas van primero, de modo que en una columna, con teclado y con lector de pantalla lo urgente se
+  lee antes; en pantallas anchas `xl:order-*` las deja a la derecha. `Seccion` admite `className`. Se descartó dejar las columnas independientes (dejaba un hueco bajo las reuniones) y subir el gráfico al ancho
+  completo.
+- **Postulaciones:** «5 de N · Ver todas» en el encabezado cuando hay más pendientes de las que se listan; puntaje alineado a la derecha.
+- **Alertas compactas (`b85634e`).** En la variante `compacta` de `TarjetaDeInsight`: la fecha de detección sube a la primera línea (una línea menos por alerta), los proyectos van en la línea de las acciones,
+  el motivo en `text-xs`, «Ver detalle» como enlace y los dos botones que cambian algo en tamaño `xs`. En Reportes la tarjeta no cambia.
+- **Gráfico de practicantes por área (`b85634e`).** Valor a la vista en cada barra, sin escala numérica, nombres de área en el color de texto, barra de hasta 28 px y radios de 6 px (el tooltip, antes de 8 px, también).
+  La tabla pasa a `sr-only`: es la alternativa accesible y el gráfico sigue con `aria-hidden`. **Alto acotado con `altoMaximo`** (200 px en el dashboard, unas 4 áreas): con más áreas las barras se aprietan hasta
+  28 px cada una y, pasado eso, el gráfico se desplaza dentro de su caja, para que la columna no crezca con cada área nueva y las alertas no queden con espacio vacío. Sin la prop (Reportes) el gráfico crece como antes.
+- **Barra de avance:** `rounded-md` y `bg-link` en lugar de `rounded-full` y `bg-primary`; el verde de acción queda para las acciones.
+- **Carga y error.** El esqueleto repite la rejilla de la pantalla (cuatro tarjetas y dos filas de cajas) para que no haya salto de diseño; el mensaje de error va dentro de una caja con los tokens de peligro.
+- **Pruebas.** Una sola cambió: en `PaginaDashboard.test.tsx` la prueba de «por revisar, reuniones y avance» ya no espera el bloque, y comprueba que no existe una región «Por revisar». Las demás pasaron sin cambios.
+
+### Divergencias con `docs/` y `DESIGN.md` (para que los autores las actualicen a mano)
+
+1. **Propuesta §5.9:** el dashboard ya no tiene el bloque «Por revisar».
+2. **`DESIGN.md`:** los iconos de métricas van en un cuadrado de 40 px (el documento dice 32 px) y hasta tres tarjetas llevan color (dice «solo la que pide atención»); el foco en claro es `#137a4a` y no el
+   esmeralda; el título de página y los de sección son de 20 y 16 px en el código, frente a 24 y 18 px del documento (ya divergían desde el 8.3).
+
+### Se decidió no hacerlo (cambios de lógica o de otras pantallas)
+
+Marcar cuáles tareas están demoradas, «Actualizar» con la hora de la consulta, el botón «Reintentar» del error de carga, quitar la columna «Ver detalle» de la tabla y hacer clicable la fila, unificar los dos estilos
+de estado vacío y retirar las props `compacta` sin uso. Quedan en «Pendientes» de `PROGRESO.md`.
+
+### Verificación
+
+`npx tsc -b`, ESLint y Prettier de las carpetas tocadas y `npm run build` correctos; las pruebas del dashboard, de Reportes y de los dashboards del Supervisor y del Practicante, correctas. Una prueba falla sin
+relación con estos cambios: `PaginaInicioPracticante.test.tsx` (línea 197); falla igual con los cambios guardados aparte y su causa no se diagnosticó. La ejecución completa de `npm run test` se hizo antes de las
+últimas iteraciones de diseño (4.191 correctas y 1 fallida); después solo se repitieron las pruebas de las carpetas afectadas.
